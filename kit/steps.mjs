@@ -17,7 +17,7 @@ export function onBackground(target, plate) {
   return !svg || target === svg || Boolean(target.closest(".iso-halo"));
 }
 
-export function mountSteps({ plate, count, show, bar, label = (index) => `Step ${index + 1} of ${count}`, stopAt = () => false, start = 0, delay = 0.5, maxDelay = 5, auto = true }) {
+export function mountSteps({ plate, count, show, bar, label = (index) => `Step ${index + 1} of ${count}`, stopAt = () => false, start = 0, delay = 0.5, maxDelay = 5, auto = false }) {
   const page = plate.ownerDocument;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const events = new AbortController();
@@ -36,7 +36,13 @@ export function mountSteps({ plate, count, show, bar, label = (index) => `Step $
   if (!plate.querySelector('[tabindex="0"]') && !plate.hasAttribute("tabindex")) plate.tabIndex = 0;
 
   let index = start, playing = auto && !calm, wait = delay, visible = true, settled = false, held = false, turn = 0, timer = 0, pressed = null;
+  const opens = (at) => at === 0 || stopAt(at - 1);
   const final = () => index === count - 1 || stopAt(index);
+  const opening = () => {
+    let at = index;
+    while (!opens(at)) at--;
+    return at;
+  };
   const paint = () => {
     toggle.setAttribute("aria-pressed", String(playing));
     amount.textContent = `${wait.toFixed(1)} s`;
@@ -65,12 +71,12 @@ export function mountSteps({ plate, count, show, bar, label = (index) => `Step $
     playing = value;
     paint();
     if (playing && held) go(index);
-    else if (playing && settled && final()) go((index + 1) % count);
+    else if (playing && settled && final()) go(opening());
     else arm();
   };
   const move = (by) => {
     setAuto(false);
-    if (index + by >= 0 && index + by < count) go(index + by);
+    if (by > 0 ? !final() : !opens(index)) go(index + by);
   };
   const setDelay = (seconds) => {
     wait = Math.min(maxDelay, Math.max(0, seconds));

@@ -48,14 +48,14 @@ describe("steps", { concurrency: 4 }, () => {
   });
 
   test("auto-play waits half a second by default and stops on the last step", async () => {
-    const [gaps, state] = await run("", [["until", "deck.state().index === 3 && !deck.state().auto", 5000], ["eval", "shown.slice(1).map((entry, at) => entry[1] - shown[at][1])"], ["eval", "deck.state()"]]);
+    const [gaps, state] = await run("auto: true", [["until", "deck.state().index === 3 && !deck.state().auto", 5000], ["eval", "shown.slice(1).map((entry, at) => entry[1] - shown[at][1])"], ["eval", "deck.state()"]]);
     assert.equal(gaps.length, 3);
     for (const gap of gaps) assert.ok(gap >= 495 && gap < 900, `gap ${gap}`);
     assert.equal(state.delay, 0.5);
   });
 
   test("the delay starts after a step has settled", async () => {
-    const [gap] = await run("show: (index) => new Promise((done) => { shown.push([index, performance.now()]); setTimeout(done, 400); })", [["until", "shown.length > 1", 5000], ["eval", "shown[1][1] - shown[0][1]"]]);
+    const [gap] = await run("auto: true, show: (index) => new Promise((done) => { shown.push([index, performance.now()]); setTimeout(done, 400); })", [["until", "shown.length > 1", 5000], ["eval", "shown[1][1] - shown[0][1]"]]);
     assert.ok(gap >= 890, `gap ${gap}`);
   });
 
@@ -67,18 +67,28 @@ describe("steps", { concurrency: 4 }, () => {
   });
 
   test("moving by hand switches auto-play off", async () => {
-    const seen = await run("delay: 5", [["click", ".iso-plate", 0.9, 0.3], ["eval", "[deck.state().index, deck.state().auto]"]]);
+    const seen = await run("auto: true, delay: 5", [["click", ".iso-plate", 0.9, 0.3], ["eval", "[deck.state().index, deck.state().auto]"]]);
     assert.deepEqual(seen, [[1, false]]);
   });
 
   test("arrow keys step, and reduced motion starts without auto-play", async () => {
-    const seen = await run("", [["wait", 800], index, ["key", "ArrowRight"], index, ["key", "ArrowLeft"], index], ["--reduced"]);
+    const seen = await run("auto: true", [["wait", 800], index, ["key", "ArrowRight"], index, ["key", "ArrowLeft"], index], ["--reduced"]);
     assert.deepEqual(seen, [0, 1, 0]);
   });
 
-  test("stopAt ends a chapter and auto-play resumes into the next one", async () => {
-    const seen = await run("stopAt: (index) => index === 1, delay: 0.1", [["until", "!deck.state().auto", 4000], index, ["click", ".iso-steps button"], ["until", "!deck.state().auto", 4000], index]);
-    assert.deepEqual(seen, [1, 3]);
+  test("auto-play is off by default", async () => {
+    const seen = await run("", [["wait", 1200], ["eval", "[deck.state().index, deck.state().auto]"]]);
+    assert.deepEqual(seen, [[0, false]]);
+  });
+
+  test("clicks stay inside a chapter at both ends", async () => {
+    const seen = await run("stopAt: (index) => index === 1", [["click", ".iso-plate", 0.9, 0.3], index, ["click", ".iso-plate", 0.9, 0.3], index, ["eval", "deck.go(2); 2"], ["click", ".iso-plate", 0.1, 0.3], index, ["click", ".iso-plate", 0.9, 0.3], index]);
+    assert.deepEqual(seen, [1, 1, 2, 2, 3]);
+  });
+
+  test("auto-play stops at the end of a chapter and the button replays that chapter", async () => {
+    const seen = await run("stopAt: (index) => index === 1, start: 2, delay: 0.1, auto: true", [["until", "!deck.state().auto", 4000], index, ["click", ".iso-steps button"], ["until", "!deck.state().auto", 4000], ["eval", "shown.map((entry) => entry[0])"]]);
+    assert.deepEqual(seen, [3, [2, 3, 2, 3]]);
   });
 
   test("auto-play picks the deck up again after a hold", async () => {
