@@ -284,6 +284,7 @@ anatomy/
 ├── scripts/                  headless Chrome checks and build helpers
 │   ├── capture.mjs           screenshots and close-ups
 │   ├── drive.mjs             scripted sessions and contact sheets
+│   ├── serve.mjs             a built page at a fixed localhost address, refreshed on rebuild
 │   ├── lines.mjs             the line-end check (with line-ends.mjs)
 │   ├── inline-kit.mjs        the kit as source, to inline into a standalone page
 │   ├── turn-check.mjs        3D checks in the browser (with turn-fidelity.mjs)

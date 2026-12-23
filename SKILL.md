@@ -76,6 +76,8 @@ Work in this order. Write the concept and the parts list before any geometry. Mo
    - **4× close-ups of every junction in both themes** (build `--light` too), assembled and apart: every flange, tee, elbow, clamp, valve, bellows, band, saddle, ball joint and crossing, every curved body (no tone staircase), every place a texture ends (on an edge or fading), flat box faces with their seams, every textured hose at a chunk joint, every sliding rod at rest and at full stroke, and every window with text or shader content in it.
    - **Shaders:** a contact sheet slowed with `["slow", 0.05]` across every transition; nothing pops, no colour switch, edges read 0. In light, also log ink per frame through each transition (it must follow the light monotonically) and crop where the ink meets strokes at 8–16× (`references/verify.md`, "Light-theme shaders").
    - Put your PNG next to the examples and ask: is it instantly a real object, rich in small parts with volume, with every line ending on something? Is it highly detailed at 1× and still rewarding at 4×, with no bare face or empty corner? Iterate until yes. Checklist: `references/verify.md`.
+11. **Hand it over at its fixed address.** Keep the figure's folder somewhere lasting (`~/.anatomy/figures/<name>/` when the project has no place for it), never only in a temporary folder. Run `node scripts/serve.mjs page.html --name <name>` and give the user the `http://localhost:4747/<name>/` link, not a file path. Use the same name after every change, so the address never moves.
+   - **Check what the user will see, last.** After the final build, and after any change to the kit or the skill itself, rebuild and drive that `http://localhost` address, not the file, a copy or an earlier build. Test each thing the user asked for on it, defaults included: load the page, touch nothing, and read the state. Rebuild after that and the check no longer counts.
 
 ## Setup
 
@@ -97,6 +99,7 @@ The kit is in `kit/`:
 | `scripts/capture.mjs` | Headless Chrome screenshots, close-ups and console checks, with WebGL on. Run with `node`. |
 | `scripts/drive.mjs` | Scripted headless Chrome with WebGL: move, click, key, slow motion, wait-until, eval, shots and contact sheets that catch pops; `--no-webgl` and `--preload`. |
 | `scripts/lines.mjs` | The line-end check on a built page, in headless Chrome: every texture line must end on a stroke, a dot or an outline. Rings the failures with `--out`; exits 1 on any. |
+| `scripts/serve.mjs` | Serves a built page at a fixed local address: `node scripts/serve.mjs page.html --name pump` gives `http://localhost:4747/pump/`. The tab refreshes itself after every rebuild. |
 | `scripts/inline-kit.mjs` | `kitScript()`, `glScript()`, `turnScript()` and `stepsScript()` return the kit, the WebGL layer, the 3D runtime and the step controller as source to inline into a standalone page. |
 | `scripts/turn-check.mjs`, `scripts/turn-bench.mjs` | 3D figures: fidelity against the kit builders, a z-buffer order check, pixel pops, line ends at 24 angles and frame timing in the browser; Node CPU time per part kind. |
 | `scripts/print.mjs`, `scripts/print-sheet.mjs` | Printable sheets: freeze poses of a built page as vector stills and lay them out as an A4 or Letter PDF in three formats (poster, drawing, detailed). `references/print.md`. |
