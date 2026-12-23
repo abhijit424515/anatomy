@@ -24,3 +24,7 @@ export function fixedScript() {
 export function glSharedScript() {
   return strip("gl-shared.mjs");
 }
+
+export function stepsScript() {
+  return strip("steps.mjs");
+}

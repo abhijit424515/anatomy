@@ -271,6 +271,7 @@ anatomy/
 │   ├── lathe.mjs             round parts on any axis
 │   ├── tube.mjs              pipes, tubes and cables
 │   ├── audit.mjs             the geometry audit
+│   ├── steps.mjs             step-by-step figures: background clicks, auto-play, delay slider
 │   ├── gl.mjs                the WebGL layer for shaders inside the drawing
 │   ├── turn.mjs              the 3D runtime (beta)
 │   ├── turn-build.mjs        the 3D builder

@@ -149,6 +149,29 @@ If an action needs the machine in a certain state (assembled before firing, door
 
 Never run the action on a half-exploded machine, and never snap the parts home to save time.
 
+## Steps
+A figure that explains a process, a scenario or a set of slides is a deck of steps, driven by `mountSteps` from `kit/steps.mjs`. Don't write your own next button, timer or tour for it.
+
+```js
+script: kitScript() + stepsScript() + live
+
+const deck = mountSteps({
+  plate: document.querySelector(".iso-plate"),
+  count: STEPS.length,
+  show: (index, { calm }) => playStep(index, calm),
+  label: (index) => `Step ${index + 1} of ${STEPS.length}`,
+});
+```
+
+- **`show(index, { calm })` draws one step** and returns a promise that resolves when its motion has settled. It must work from any state, because the reader can go back or leave a step halfway: set the model to the step's start, then play it. A newer `show` replaces an unfinished one, so stop the old motion first. Under `calm`, jump to the step's end.
+- **Clicks.** Inside the diagram box, a click on the background moves forward in the right half and back in the left half. Clicks on drawn parts, links and controls do nothing here, so parts keep their own handlers, and clicks outside the box have no effect. The halo counts as background. Mark any other HTML inside the box that isn't background with `data-step-ignore`. The left and right arrow keys do the same.
+- **Auto-play** is on by default (`auto: false` turns it off) and off under reduced motion. The next step starts `delay` seconds (0.5) after the current one has settled. The slider runs from 0 to `maxDelay` (5). Moving by hand switches auto-play off, so a step the reader went back to stays put, and the button switches it on again. It waits while the figure is offscreen.
+- **Ends.** Auto-play stops on the last step, and the button starts again from the first. `stopAt: (index) => boolean` also stops it at the end of a chapter; the next click or the button goes on into the next one.
+- **The controls** sit under the figure. Pass `bar: element` to put them elsewhere.
+- **`mountSteps` returns** `go(index)`, `next()`, `back()`, `setAuto(on)`, `setDelay(seconds)`, `hold()` (hand the machine to a free mode), `state()` and `destroy()`. In React, call it in an effect and return `deck.destroy`.
+
+A figure with a continuous control and no steps keeps its idle tour.
+
 ## Taking over from the tour
 When the user acts during the idle tour, stop the tour and leave the state where it is. If your take-over helper resets something (for example, it forces the power on), and the user's action is itself a toggle of that thing, the two cancel out in the same frame and replay an animation. Pass the helper a flag (`takeOver(switching)`), and test every toggle in every phase of the tour, not only the default one.
 
